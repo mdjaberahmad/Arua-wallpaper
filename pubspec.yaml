@@ -1,6 +1,5 @@
 name: aura_wallpapers
-description: A premium Android live wallpaper app with native wallpaper engine integration.
-publish_to: none
+description: Premium Android live wallpaper application with parallax, video, and AI art support.
 version: 1.0.0+1
 
 environment:
@@ -10,20 +9,57 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_icons: ^1.0.5
+
+  # State Management
+  riverpod: ^2.4.0
   flutter_riverpod: ^2.4.0
+  riverpod_generator: ^2.3.0
+
+  # Navigation
+  go_router: ^12.0.0
+
+  # Local Storage
   shared_preferences: ^2.2.0
-  video_player: ^2.9.5
   path_provider: ^2.0.17
+
+  # Video & Media
+  video_player: ^2.9.5
+
+  # Sensors & Hardware
+  sensors_plus: ^1.4.0
+
+  # Models & Serialization
+  freezed_annotation: ^2.4.0
+  json_annotation: ^4.8.0
+  json_serializable: ^6.7.0
+
+  # UI & Design
+  flutter_native_splash: ^2.3.0
+
+  # Package Info
+  package_info_plus: ^5.0.0
+
+  # Utilities
+  intl: ^0.19.0
+  cupertino_icons: ^1.0.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^3.0.0
+  build_runner: ^2.4.0
+  freezed: ^2.4.0
+  json_serializable: ^6.7.0
 
 flutter:
   uses-material-design: true
 
   assets:
-    - assets/wallpapers/football/thumbs/
-    - assets/wallpapers/football/sources/
     - assets/wallpapers/anime/thumbs/
     - assets/wallpapers/anime/sources/
+    - assets/wallpapers/football/thumbs/
+    - assets/wallpapers/football/sources/
     - assets/wallpapers/gaming/thumbs/
     - assets/wallpapers/gaming/sources/
     

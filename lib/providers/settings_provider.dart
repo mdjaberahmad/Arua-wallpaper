@@ -5,76 +5,125 @@ final settingsServiceProvider = Provider<SettingsService>((ref) {
   return SettingsService();
 });
 
-class SettingsState {
-  final bool motionEnabled;
-  final bool batterySaverEnabled;
-  final double motionSensitivity;
-  final bool isLoading;
-
-  const SettingsState({
-    required this.motionEnabled,
-    required this.batterySaverEnabled,
-    required this.motionSensitivity,
-    required this.isLoading,
-  });
-
-  factory SettingsState.initial() {
-    return const SettingsState(
-      motionEnabled: true,
-      batterySaverEnabled: false,
-      motionSensitivity: 0.45,
-      isLoading: true,
-    );
-  }
-
-  SettingsState copyWith({
-    bool? motionEnabled,
-    bool? batterySaverEnabled,
-    double? motionSensitivity,
-    bool? isLoading,
-  }) {
-    return SettingsState(
-      motionEnabled: motionEnabled ?? this.motionEnabled,
-      batterySaverEnabled: batterySaverEnabled ?? this.batterySaverEnabled,
-      motionSensitivity: motionSensitivity ?? this.motionSensitivity,
-      isLoading: isLoading ?? this.isLoading,
-    );
-  }
-}
-
-class SettingsNotifier extends StateNotifier<SettingsState> {
-  SettingsNotifier(this._service) : super(SettingsState.initial()) {
+class SettingsNotifier extends StateNotifier<AsyncValue<SettingsData>> {
+  SettingsNotifier(this._service) : super(const AsyncValue.loading()) {
     _loadSettings();
   }
 
   final SettingsService _service;
 
   Future<void> _loadSettings() async {
-    final settings = await _service.loadSettings();
-    state = state.copyWith(
-      motionEnabled: settings.motionEnabled,
-      batterySaverEnabled: settings.batterySaverEnabled,
-      motionSensitivity: settings.motionSensitivity,
-      isLoading: false,
+    try {
+      final settings = await _service.loadSettings();
+      state = AsyncValue.data(settings);
+    } catch (error, stackTrace) {
+      state = AsyncValue.error(error, stackTrace);
+    }
+  }
+
+  Future<void> setParallaxEnabled(bool value) async {
+    final current = state.value ?? const SettingsData(
+      parallaxEnabled: true,
+      batterySaverEnabled: false,
+      parallaxSensitivity: 0.5,
+      autoplayPreview: true,
+      showPremiumWallpapers: true,
     );
+    state = AsyncValue.data(current.copyWith(parallaxEnabled: value));
+    await _service.setParallaxEnabled(value);
   }
 
-  Future<void> updateMotionEnabled(bool value) async {
-    state = state.copyWith(motionEnabled: value);
-    await _service.saveMotionEnabled(value);
+  Future<void> setBatterySaverEnabled(bool value) async {
+    final current = state.value ?? const SettingsData(
+      parallaxEnabled: true,
+      batterySaverEnabled: false,
+      parallaxSensitivity: 0.5,
+      autoplayPreview: true,
+      showPremiumWallpapers: true,
+    );
+    state = AsyncValue.data(current.copyWith(batterySaverEnabled: value));
+    await _service.setBatterySaverEnabled(value);
   }
 
-  Future<void> updateBatterySaverEnabled(bool value) async {
-    state = state.copyWith(batterySaverEnabled: value);
-    await _service.saveBatterySaverEnabled(value);
+  Future<void> setParallaxSensitivity(double value) async {
+    final current = state.value ?? const SettingsData(
+      parallaxEnabled: true,
+      batterySaverEnabled: false,
+      parallaxSensitivity: 0.5,
+      autoplayPreview: true,
+      showPremiumWallpapers: true,
+    );
+    state = AsyncValue.data(current.copyWith(parallaxSensitivity: value));
+    await _service.setParallaxSensitivity(value);
   }
 
-  Future<void> updateMotionSensitivity(double value) async {
-    state = state.copyWith(motionSensitivity: value);
-    await _service.saveMotionSensitivity(value);
+  Future<void> setAutoplayPreview(bool value) async {
+    final current = state.value ?? const SettingsData(
+      parallaxEnabled: true,
+      batterySaverEnabled: false,
+      parallaxSensitivity: 0.5,
+      autoplayPreview: true,
+      showPremiumWallpapers: true,
+    );
+    state = AsyncValue.data(current.copyWith(autoplayPreview: value));
+    await _service.setAutoplayPreview(value);
+  }
+
+  Future<void> setShowPremiumWallpapers(bool value) async {
+    final current = state.value ?? const SettingsData(
+      parallaxEnabled: true,
+      batterySaverEnabled: false,
+      parallaxSensitivity: 0.5,
+      autoplayPreview: true,
+      showPremiumWallpapers: true,
+    );
+    state = AsyncValue.data(current.copyWith(showPremiumWallpapers: value));
+    await _service.setShowPremiumWallpapers(value);
+  }
+
+  Future<void> resetToDefaults() async {
+    const defaults = SettingsData(
+      parallaxEnabled: true,
+      batterySaverEnabled: false,
+      parallaxSensitivity: 0.5,
+      autoplayPreview: true,
+      showPremiumWallpapers: true,
+    );
+    state = AsyncValue.data(defaults);
+    await _service.resetToDefaults();
+  }
+
+  Future<void> reload() async {
+    await _loadSettings();
   }
 }
 
-final settingsProvider = StateNotifierProvider<SettingsNotifier, SettingsState>((ref) {
+final settingsProvider =
+    StateNotifierProvider<SettingsNotifier, AsyncValue<SettingsData>>((ref) {
   return SettingsNotifier(ref.read(settingsServiceProvider));
+});
+
+final parallaxEnabledProvider = FutureProvider<bool>((ref) async {
+  final service = ref.read(settingsServiceProvider);
+  return service.getParallaxEnabled();
+});
+
+final batterySaverProvider = FutureProvider<bool>((ref) async {
+  final service = ref.read(settingsServiceProvider);
+  return service.getBatterySaverEnabled();
+});
+
+final parallaxSensitivityProvider = FutureProvider<double>((ref) async {
+  final service = ref.read(settingsServiceProvider);
+  return service.getParallaxSensitivity();
+});
+
+final autoplayPreviewProvider = FutureProvider<bool>((ref) async {
+  final service = ref.read(settingsServiceProvider);
+  return service.getAutoplayPreview();
+});
+
+final showPremiumWallpapersProvider = FutureProvider<bool>((ref) async {
+  final service = ref.read(settingsServiceProvider);
+  return service.getShowPremiumWallpapers();
 });

@@ -1,7 +1,7 @@
 enum WallpaperType {
   image,
   video,
-  motion,
+  parallax,
 }
 
 extension WallpaperTypeExtensions on WallpaperType {
@@ -11,8 +11,8 @@ extension WallpaperTypeExtensions on WallpaperType {
         return 'Image';
       case WallpaperType.video:
         return 'Video';
-      case WallpaperType.motion:
-        return 'Motion';
+      case WallpaperType.parallax:
+        return 'Parallax';
     }
   }
 }
